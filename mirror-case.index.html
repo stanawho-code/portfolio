@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>The Mirror That Moved the Crowd — Field Notes | Jackie Hu</title>
+<meta name="description" content="How one AR installation turned a vague brief into a self-propagating drive-to-store engine for a luxury group. A field note by Jackie Hu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#08080C;
+  --ink2:#0D0D13;
+  --paper:#F5F3EF;
+  --gold:#BA965C;
+  --gold-b:#E8CFA0;
+  --gold-d:#6E5A3C;
+  --grey:#8E8B86;
+  --dgrey:#55534F;
+  --line:rgba(186,150,92,0.18);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ink);color:var(--paper);
+  font-family:'Inter',sans-serif;font-size:16px;line-height:1.8;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+::selection{background:var(--gold);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+img,svg,video{display:block;max-width:100%}
+.serif{font-family:'Cormorant Garamond',serif}
+.mono{font-family:'DM Mono',monospace}
+
+/* progress hairline */
+#prog{position:fixed;top:0;left:0;height:2px;background:var(--gold);width:0;z-index:300}
+
+/* HUD corners */
+.hud{position:fixed;width:26px;height:26px;z-index:290;pointer-events:none;opacity:.5}
+.hud span{position:absolute;background:var(--gold)}
+.hud .h{width:100%;height:1px}.hud .v{width:1px;height:100%}
+#hud-tl{top:18px;left:18px}#hud-tr{top:18px;right:18px}
+#hud-bl{bottom:18px;left:18px}#hud-br{bottom:18px;right:18px}
+#hud-tr .h,#hud-br .h{right:0}#hud-bl .v,#hud-br .v{bottom:0}
+#hud-tr .v{right:0}#hud-br .v{right:0}
+#hud-bl .h{bottom:0}#hud-br .h{bottom:0}
+
+/* readout */
+#readout{position:fixed;bottom:24px;left:28px;z-index:290;
+  font-family:'DM Mono',monospace;font-size:11px;color:var(--gold-d);
+  letter-spacing:.12em;pointer-events:none;opacity:.8}
+
+/* ── HERO ── */
+.hero{min-height:100svh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;position:relative;
+  padding:90px 24px;text-align:center;overflow:hidden}
+#dust{position:absolute;inset:0;pointer-events:none}
+.eyebrow{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.45em;
+  color:var(--gold);margin-bottom:34px}
+.hero h1{font-family:'Cormorant Garamond',serif;font-weight:600;
+  font-size:clamp(52px,9vw,108px);line-height:1.04;letter-spacing:-0.01em}
+.hero h1 em{font-style:italic;color:var(--gold);position:relative}
+.hero-sub{font-size:clamp(15px,1.8vw,18px);color:var(--grey);
+  max-width:480px;margin:34px auto 0;line-height:1.85}
+.hero-by{margin-top:44px;font-family:'DM Mono',monospace;font-size:12px;
+  letter-spacing:.22em;color:var(--dgrey)}
+.scroll-cue{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--gold-d)}
+.scroll-cue::after{content:'';width:1px;height:46px;
+  background:linear-gradient(var(--gold),transparent);
+  animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%,100%{opacity:.25;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+
+/* ── SECTION SHELL ── */
+.sec{max-width:880px;margin:0 auto;padding:110px 28px}
+.sec-tag{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.35em;
+  color:var(--gold);margin-bottom:20px;display:flex;align-items:center;gap:14px}
+.sec-tag::after{content:'';height:1px;flex:1;max-width:90px;background:var(--line)}
+.sec h2{font-family:'Cormorant Garamond',serif;font-weight:600;
+  font-size:clamp(34px,5vw,56px);line-height:1.12;margin-bottom:26px}
+.sec h2 em{font-style:italic;color:var(--gold)}
+.lede{font-size:clamp(16px,2vw,19px);color:var(--grey);max-width:600px;line-height:1.9}
+.lede strong{color:var(--paper);font-weight:500}
+
+/* quote brief */
+.brief-quote{margin:54px 0 40px;padding:44px 40px;
+  border-left:1px solid var(--gold);background:var(--ink2);position:relative}
+.brief-quote::before{content:'\201C';position:absolute;top:6px;left:26px;
+  font-family:'Cormorant Garamond',serif;font-size:90px;color:var(--gold-d);line-height:1}
+.brief-quote p{font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:clamp(24px,3.4vw,34px);color:var(--paper);line-height:1.4;padding-left:36px}
+.brief-quote span{display:block;margin-top:16px;padding-left:38px;
+  font-family:'DM Mono',monospace;font-size:11.5px;letter-spacing:.2em;color:var(--dgrey)}
+
+/* ── FILM EMBED ── */
+.film{max-width:430px;margin:70px auto 0;position:relative}
+.film-frame{border:1px solid var(--line);border-radius:18px;padding:10px;
+  background:var(--ink2);box-shadow:0 40px 120px rgba(0,0,0,.6)}
+.film video{border-radius:10px;width:100%}
+.film-cap{text-align:center;margin-top:18px;font-family:'DM Mono',monospace;
+  font-size:11px;letter-spacing:.25em;color:var(--gold-d)}
+
+/* ── MECHANISM STEPS ── */
+.steps{display:flex;flex-direction:column;gap:22px;margin-top:64px}
+.step{display:grid;grid-template-columns:200px 1fr;gap:44px;
+  padding:46px 0;border-top:1px solid var(--line);align-items:start}
+.step:last-child{border-bottom:1px solid var(--line)}
+.step-no{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.3em;color:var(--gold)}
+.step-no b{display:block;font-family:'Cormorant Garamond',serif;font-weight:600;
+  font-size:60px;color:var(--paper);letter-spacing:0;line-height:1;margin-top:10px}
+.step h3{font-family:'Cormorant Garamond',serif;font-weight:600;
+  font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+.step h3 em{font-style:italic;color:var(--gold)}
+.step p{font-size:15.5px;color:var(--grey);line-height:1.85;max-width:520px}
+.step p strong{color:var(--paper);font-weight:500}
+.step svg{margin-top:26px}
+
+/* svg stroke draw */
+.draw path,.draw circle,.draw line,.draw rect,.draw ellipse{
+  stroke-dasharray:1;stroke-dashoffset:1;
+  transition:stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1)}
+.draw.on path,.draw.on circle,.draw.on line,.draw.on rect,.draw.on ellipse{stroke-dashoffset:0}
+
+/* ── VALUE CARDS ── */
+.value-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:60px}
+.vcard{background:var(--ink2);border:1px solid var(--line);border-radius:16px;
+  padding:42px 38px;position:relative;overflow:hidden;
+  transition:border-color .4s}
+.vcard:hover{border-color:rgba(186,150,92,0.45)}
+.vcard-tag{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.3em;
+  color:var(--gold);margin-bottom:18px}
+.vcard h3{font-family:'Cormorant Garamond',serif;font-weight:600;
+  font-size:clamp(22px,2.6vw,28px);line-height:1.25;margin-bottom:14px}
+.vcard p{font-size:14.5px;color:var(--grey);line-height:1.85}
+.vcard p strong{color:var(--paper);font-weight:500}
+.vcard svg{margin-top:30px}
+
+/* before/after slider */
+.ba{position:relative;margin-top:30px;border-radius:12px;overflow:hidden;
+  border:1px solid var(--line);user-select:none;touch-action:none;cursor:ew-resize}
+.ba svg{display:block;width:100%}
+.ba-top{position:absolute;inset:0;overflow:hidden}
+.ba-bar{position:absolute;top:0;bottom:0;width:1px;background:var(--gold);z-index:5}
+.ba-knob{position:absolute;top:50%;transform:translate(-50%,-50%);
+  width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);
+  background:rgba(8,8,12,.8);backdrop-filter:blur(4px);z-index:6;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:10px;color:var(--gold)}
+.ba-lbl{position:absolute;bottom:10px;font-family:'DM Mono',monospace;
+  font-size:10px;letter-spacing:.2em;color:var(--gold-d);z-index:4}
+.ba-lbl.l{left:14px}.ba-lbl.r{right:14px}
+
+/* ── RESULT ── */
+.result{text-align:center}
+.result .big{font-family:'Cormorant Garamond',serif;font-weight:600;font-style:italic;
+  font-size:clamp(34px,5.4vw,60px);line-height:1.25;max-width:760px;margin:0 auto}
+.result .big em{font-style:italic;color:var(--gold)}
+.result-note{margin-top:34px;font-size:15.5px;color:var(--grey);max-width:520px;
+  margin-left:auto;margin-right:auto;line-height:1.85}
+#bloom{margin:64px auto 0;display:block}
+
+/* ── CLOSE / CTA ── */
+.close-quote{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;
+  font-size:clamp(26px,4vw,44px);line-height:1.4;text-align:center;
+  max-width:780px;margin:0 auto}
+.close-quote em{color:var(--gold);font-style:italic}
+.sig{margin-top:60px;text-align:center}
+.sig-line{width:130px;height:1px;background:var(--gold);margin:0 auto 26px}
+.sig-name{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:30px}
+.sig-role{font-family:'DM Mono',monospace;font-size:11.5px;letter-spacing:.28em;
+  color:var(--dgrey);margin-top:10px}
+.cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:44px}
+.cta-a{padding:14px 34px;border:1px solid var(--gold);border-radius:2px;
+  font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.18em;
+  color:var(--gold);transition:all .35s}
+.cta-a:hover{background:var(--gold);color:var(--ink)}
+.cta-b{padding:14px 34px;border:1px solid rgba(245,243,239,.18);border-radius:2px;
+  font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.18em;
+  color:var(--grey);transition:all .35s}
+.cta-b:hover{border-color:var(--paper);color:var(--paper)}
+
+footer{padding:46px 28px 60px;text-align:center;
+  font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.18em;
+  color:var(--dgrey);border-top:1px solid var(--line);margin-top:90px}
+
+
+/* ── REAL OUTPUT ── */
+.real-row{display:grid;grid-template-columns:1.35fr 1fr;gap:26px;margin-top:60px;align-items:start}
+.real-frame{border:1px solid var(--line);border-radius:16px;padding:9px;
+  background:var(--ink2);box-shadow:0 36px 100px rgba(0,0,0,.55);overflow:hidden}
+.real-frame video,.real-frame img{border-radius:9px;width:100%}
+.real-frame.phone{max-width:300px;margin:0 auto}
+.real-cap{text-align:center;margin-top:16px;font-family:'DM Mono',monospace;
+  font-size:10.5px;letter-spacing:.22em;color:var(--gold-d);line-height:1.7}
+.real-note{margin-top:40px;text-align:center;font-family:'DM Mono',monospace;
+  font-size:10px;letter-spacing:.3em;color:var(--dgrey)}
+@media(max-width:720px){.real-row{grid-template-columns:1fr;gap:34px}}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s ease}
+.rv.on{opacity:1;transform:none}
+.rv.d1{transition-delay:.12s}.rv.d2{transition-delay:.24s}
+
+@media(max-width:720px){
+  .sec{padding:80px 22px}
+  .step{grid-template-columns:1fr;gap:18px;padding:36px 0}
+  .step-no b{font-size:44px}
+  .value-grid{grid-template-columns:1fr}
+  .brief-quote{padding:36px 26px}
+  .brief-quote p{padding-left:22px}
+  .brief-quote span{padding-left:24px}
+  #readout{display:none}
+}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div class="hud" id="hud-tl"><span class="h"></span><span class="v"></span></div>
+<div class="hud" id="hud-tr"><span class="h"></span><span class="v"></span></div>
+<div class="hud" id="hud-bl"><span class="h"></span><span class="v"></span></div>
+<div class="hud" id="hud-br"><span class="h"></span><span class="v"></span></div>
+<div id="readout">JH·AR — FIELD NOTES No01</div>
+
+<!-- ════════ HERO ════════ -->
+<header class="hero">
+  <canvas id="dust"></canvas>
+  <div class="eyebrow rv">FIELD NOTES · No 01</div>
+  <h1 class="rv d1">The mirror that<br>moved <em>the crowd.</em></h1>
+  <p class="hero-sub rv d2">How one AR installation turned the vaguest brief in luxury
+  into a self-propagating drive-to-store engine.</p>
+  <div class="hero-by rv d2">JACKIE HU — DIGITAL SOLUTIONS · AR / AI</div>
+  <div class="scroll-cue">SCROLL</div>
+</header>
+
+<!-- ════════ 01 THE BRIEF ════════ -->
+<section class="sec">
+  <div class="sec-tag rv">01 — THE BRIEF</div>
+  <h2 class="rv">It started with a question<br>too broad to build from.</h2>
+  <div class="brief-quote rv d1">
+    <p>How do we get our VICs<br>more engaged?</p>
+    <span>— THE CLIENT. NO TARGET. NO CHANNEL. NO FORMAT.</span>
+  </div>
+  <p class="lede rv">Vague briefs are where solutions work actually begins.
+  My job was to translate ambiguity into a <strong>mechanism</strong> —
+  something buildable, measurable, and worth a VIC's time.</p>
+</section>
+
+<!-- ════════ 02 THE MECHANISM ════════ -->
+<section class="sec">
+  <div class="sec-tag rv">02 — THE MECHANISM</div>
+  <h2 class="rv">One installation.<br>Three forces, <em>engineered.</em></h2>
+
+  <div class="steps">
+    <div class="step rv">
+      <div class="step-no">FORCE<b>01</b></div>
+      <div>
+        <h3>Attract — <em>the stop-and-stare.</em></h3>
+        <p>A white mirror monolith at the entrance. Sculptural enough to stop foot traffic,
+        intriguing enough to step into. <strong>The machine itself is the first medium.</strong></p>
+        <svg class="draw" width="300" height="120" viewBox="0 0 300 120" fill="none">
+          <rect x="120" y="10" width="60" height="100" rx="10" stroke="#BA965C" stroke-width="1.2" pathLength="1"/>
+          <path d="M60 110 Q90 70 118 60" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+          <path d="M240 110 Q210 70 182 60" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+          <circle cx="55" cy="112" r="4" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+          <circle cx="245" cy="112" r="4" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="step rv">
+      <div class="step-no">FORCE<b>02</b></div>
+      <div>
+        <h3>Create — <em>the star treatment.</em></h3>
+        <p>Step in front, and you're shot with the same lens language as the season's
+        campaign film. Studio-grade light, cinematic motion. Thirty seconds later,
+        <strong>the clip is on your phone — and you look like the face of the campaign.</strong></p>
+        <svg class="draw" width="300" height="120" viewBox="0 0 300 120" fill="none">
+          <rect x="20" y="20" width="120" height="80" rx="6" stroke="#BA965C" stroke-width="1.2" pathLength="1"/>
+          <circle cx="80" cy="52" r="13" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+          <path d="M58 88 Q80 64 102 88" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+          <path d="M150 60 H 190" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+          <path d="M186 56 L191 60 L186 64" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+          <rect x="206" y="26" width="48" height="76" rx="8" stroke="#BA965C" stroke-width="1.2" pathLength="1"/>
+          <path d="M222 56 L238 64 L222 72 Z" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="step rv">
+      <div class="step-no">FORCE<b>03</b></div>
+      <div>
+        <h3>Propagate — <em>the second wave.</em></h3>
+        <p>Nobody keeps it to themselves. Each guest broadcasts to their own audience —
+        and that audience becomes the next wave at the door.
+        <strong>Reach the brand never paid for, compounding by itself.</strong></p>
+        <svg class="draw" width="300" height="130" viewBox="0 0 300 130" fill="none">
+          <circle cx="150" cy="65" r="9" stroke="#BA965C" stroke-width="1.4" pathLength="1"/>
+          <line x1="158" y1="58" x2="208" y2="32" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+          <line x1="160" y1="68" x2="216" y2="80" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+          <line x1="142" y1="58" x2="92" y2="30" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+          <line x1="140" y1="70" x2="86" y2="88" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+          <circle cx="214" cy="29" r="5" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+          <circle cx="222" cy="83" r="5" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+          <circle cx="86" cy="27" r="5" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+          <circle cx="80" cy="91" r="5" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+          <line x1="219" y1="25" x2="252" y2="12" stroke="#6E5A3C" stroke-width=".8" pathLength="1"/>
+          <line x1="227" y1="86" x2="262" y2="98" stroke="#6E5A3C" stroke-width=".8" pathLength="1"/>
+          <line x1="81" y1="23" x2="48" y2="10" stroke="#6E5A3C" stroke-width=".8" pathLength="1"/>
+          <line x1="75" y1="94" x2="40" y2="106" stroke="#6E5A3C" stroke-width=".8" pathLength="1"/>
+          <circle cx="256" cy="10" r="3" stroke="#6E5A3C" stroke-width=".8" pathLength="1"/>
+          <circle cx="266" cy="100" r="3" stroke="#6E5A3C" stroke-width=".8" pathLength="1"/>
+          <circle cx="44" cy="8" r="3" stroke="#6E5A3C" stroke-width=".8" pathLength="1"/>
+          <circle cx="36" cy="108" r="3" stroke="#6E5A3C" stroke-width=".8" pathLength="1"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ════════ THE OUTPUT — REAL ════════ -->
+<section class="sec">
+  <div class="sec-tag rv">THE OUTPUT — UNSTAGED</div>
+  <h2 class="rv">From the floor,<br><em>not the deck.</em></h2>
+  <p class="lede rv">Live capture from a delivered activation. Guests sign in the air —
+  the mirror responds — and the finished clip lands on their phone,
+  <strong>ready to share in one tap.</strong></p>
+
+  <div class="real-row">
+    <div class="real-item rv">
+      <div class="real-frame">
+        <video src="mirror-real.mp4" autoplay muted loop playsinline></video>
+      </div>
+      <div class="real-cap">LIVE INTERACTION — AR SIGNATURE ON THE MIRROR</div>
+    </div>
+    <div class="real-item rv d1">
+      <div class="real-frame phone">
+        <img src="mirror-result.jpg" alt="Guest-facing delivery page" loading="lazy">
+      </div>
+      <div class="real-cap">GUEST DELIVERY PAGE — ONE-TAP SAVE &amp; SHARE</div>
+    </div>
+  </div>
+  <p class="real-note rv">CLIENT IDENTITY WITHHELD</p>
+</section>
+
+<!-- ════════ 03 THE ENGINEERING ════════ -->
+<section class="sec">
+  <div class="sec-tag rv">03 — WHY IT'S A BUSINESS TOOL, NOT A GIMMICK</div>
+  <h2 class="rv">Two decisions made<br>the difference.</h2>
+
+  <div class="value-grid">
+    <div class="vcard rv">
+      <div class="vcard-tag">A — DATA THAT SELLS</div>
+      <h3>Every session, tracked.<br>Every profile, actionable.</h3>
+      <p>Interaction data flows directly into a <strong>sales backend</strong> —
+      the team sees who engaged, saves client profiles, and follows up personally.
+      A moment of delight becomes a <strong>clienteling asset</strong>.</p>
+      <svg class="draw" width="100%" height="110" viewBox="0 0 360 110" fill="none">
+        <rect x="10" y="30" width="74" height="50" rx="6" stroke="#BA965C" stroke-width="1.1" pathLength="1"/>
+        <circle cx="47" cy="48" r="8" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+        <path d="M33 72 Q47 58 61 72" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+        <path d="M92 55 H 136" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+        <path d="M132 51 L137 55 L132 59" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+        <rect x="144" y="22" width="92" height="66" rx="6" stroke="#BA965C" stroke-width="1.1" pathLength="1"/>
+        <line x1="156" y1="40" x2="224" y2="40" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+        <line x1="156" y1="54" x2="210" y2="54" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+        <line x1="156" y1="68" x2="218" y2="68" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+        <path d="M244 55 H 288" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+        <path d="M284 51 L289 55 L284 59" stroke="#6E5A3C" stroke-width="1" pathLength="1"/>
+        <circle cx="322" cy="55" r="22" stroke="#BA965C" stroke-width="1.1" pathLength="1"/>
+        <path d="M314 55 L320 61 L331 48" stroke="#BA965C" stroke-width="1.2" pathLength="1"/>
+      </svg>
+    </div>
+
+    <div class="vcard rv d1">
+      <div class="vcard-tag">B — BELIEVABLE BEAUTY</div>
+      <h3>Enhanced on a real basis —<br>never beyond it.</h3>
+      <p>The capture pipeline refines skin, light and line at a
+      <strong>professional retouching grade</strong>, while staying anchored to reality.
+      Believable beauty is what people are <strong>willing to share publicly</strong> —
+      that judgement call is the whole game.</p>
+      <div class="ba" id="ba">
+        <!-- AFTER (base layer) -->
+        <svg viewBox="0 0 360 150" fill="none" style="background:#0D0D13">
+          <ellipse cx="180" cy="78" rx="34" ry="42" stroke="#E8CFA0" stroke-width="1.4"/>
+          <path d="M146 70 Q180 50 214 70" stroke="#E8CFA0" stroke-width="1.2"/>
+          <path d="M166 92 Q180 100 194 92" stroke="#E8CFA0" stroke-width="1.2"/>
+          <circle cx="167" cy="74" r="2.4" fill="#E8CFA0"/>
+          <circle cx="193" cy="74" r="2.4" fill="#E8CFA0"/>
+          <path d="M120 36 L132 36 M126 30 L126 42" stroke="#BA965C" stroke-width="1"/>
+          <path d="M238 110 L248 110 M243 105 L243 115" stroke="#BA965C" stroke-width="1"/>
+          <text x="180" y="140" fill="#6E5A3C" font-family="DM Mono,monospace" font-size="9" text-anchor="middle" letter-spacing="2">REFINED · LIGHT +12 · LINE 0.8</text>
+        </svg>
+        <!-- BEFORE (top layer, clipped) -->
+        <div class="ba-top" id="baTop">
+          <svg viewBox="0 0 360 150" fill="none" style="background:#0D0D13">
+            <ellipse cx="180" cy="78" rx="37" ry="43" stroke="#8E8B86" stroke-width="1.2"/>
+            <path d="M144 72 Q180 56 216 72" stroke="#8E8B86" stroke-width="1"/>
+            <path d="M168 94 Q180 99 192 94" stroke="#8E8B86" stroke-width="1"/>
+            <circle cx="167" cy="75" r="2.2" fill="#8E8B86"/>
+            <circle cx="193" cy="75" r="2.2" fill="#8E8B86"/>
+            <text x="180" y="140" fill="#55534F" font-family="DM Mono,monospace" font-size="9" text-anchor="middle" letter-spacing="2">RAW CAPTURE</text>
+          </svg>
+        </div>
+        <div class="ba-bar" id="baBar"></div>
+        <div class="ba-knob" id="baKnob">⇆</div>
+        <div class="ba-lbl l">REAL</div>
+        <div class="ba-lbl r">REFINED</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ 04 THE RESULT ════════ -->
+<section class="sec result">
+  <div class="sec-tag rv" style="justify-content:center">04 — THE RESULT</div>
+  <p class="big rv">The brand got engagement.<br>
+  The group saw the numbers —<br>
+  <em>and adopted the engine.</em></p>
+  <p class="result-note rv d1">What was scoped as one activation became repeatable
+  infrastructure across the portfolio: brand awareness from guests' own feeds,
+  qualified VIC data in the sales backend, and a mechanism that travels.</p>
+  <svg id="bloom" class="draw rv d2" width="320" height="200" viewBox="0 0 320 200" fill="none">
+    <circle cx="160" cy="100" r="26" stroke="#F5F3EF" stroke-width="1.4" pathLength="1"/>
+    <line x1="160" y1="68" x2="160" y2="22" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+    <line x1="186" y1="86" x2="262" y2="52" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+    <line x1="186" y1="116" x2="258" y2="152" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+    <line x1="134" y1="116" x2="62" y2="152" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+    <line x1="134" y1="86" x2="58" y2="52" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+    <circle cx="160" cy="14" r="7" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+    <circle cx="270" cy="48" r="7" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+    <circle cx="266" cy="156" r="7" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+    <circle cx="54" cy="156" r="7" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+    <circle cx="50" cy="48" r="7" stroke="#BA965C" stroke-width="1" pathLength="1"/>
+  </svg>
+</section>
+
+<!-- ════════ CLOSE ════════ -->
+<section class="sec">
+  <p class="close-quote rv">"The strongest traffic engine isn't an ad.<br>
+  It's a moment people <em>can't resist sharing.</em>"</p>
+  <div class="sig rv d1">
+    <div class="sig-line"></div>
+    <div class="sig-name serif">Jackie Hu</div>
+    <div class="sig-role">DIGITAL SOLUTIONS · AR / AI · SHANGHAI</div>
+    <div class="cta-row">
+      <a class="cta-a" href="https://www.linkedin.com/in/jiaqi-hu-9a2883249/" target="_blank">CONNECT ON LINKEDIN</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 JACKIE HU · CASE FROM DELIVERED CLIENT WORK · CLIENT IDENTITY WITHHELD
+</footer>
+
+<script>
+// progress hairline
+addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  document.getElementById('prog').style.width=
+    h.scrollTop/(h.scrollHeight-h.clientHeight)*100+'%';
+},{passive:true});
+
+// reveal (getBoundingClientRect — reliable in iframes)
+function inV(el){const r=el.getBoundingClientRect();return r.top<innerHeight*.9&&r.bottom>0}
+function chk(){
+  document.querySelectorAll('.rv:not(.on)').forEach(el=>{if(inV(el))el.classList.add('on')});
+  document.querySelectorAll('.draw:not(.on)').forEach(el=>{if(inV(el))el.classList.add('on')});
+}
+addEventListener('scroll',chk,{passive:true});
+addEventListener('resize',chk,{passive:true});
+document.addEventListener('DOMContentLoaded',()=>{chk();[250,700,1400].forEach(t=>setTimeout(chk,t))});
+
+// hero dust canvas
+(function(){
+  const cv=document.getElementById('dust'),c=cv.getContext('2d');
+  let W2,H2,pts=[];
+  function rs(){W2=cv.width=cv.offsetWidth;H2=cv.height=cv.offsetHeight}
+  function init(){rs();pts=Array.from({length:46},()=>({
+    x:Math.random()*W2,y:Math.random()*H2,
+    r:Math.random()*1.4+.3,a:Math.random()*.4+.08,
+    vx:(Math.random()-.5)*.16,vy:-Math.random()*.22-.05}))}
+  function fr(){
+    c.clearRect(0,0,W2,H2);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.y<-4||p.x<-4||p.x>W2+4){p.x=Math.random()*W2;p.y=H2+4}
+      c.beginPath();c.arc(p.x,p.y,p.r,0,6.28);
+      c.fillStyle=`rgba(186,150,92,${p.a})`;c.fill()});
+    requestAnimationFrame(fr)}
+  addEventListener('resize',rs);init();fr();
+})();
+
+// before/after slider
+(function(){
+  const ba=document.getElementById('ba'),top=document.getElementById('baTop'),
+        bar=document.getElementById('baBar'),knob=document.getElementById('baKnob');
+  let pct=50;
+  function set(p){
+    pct=Math.max(4,Math.min(96,p));
+    top.style.clipPath=`inset(0 ${100-pct}% 0 0)`;
+    bar.style.left=pct+'%';knob.style.left=pct+'%';
+  }
+  function fromEvent(e){
+    const r=ba.getBoundingClientRect();
+    const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+    set(x/r.width*100);
+  }
+  let drag=false;
+  ba.addEventListener('pointerdown',e=>{drag=true;fromEvent(e);ba.setPointerCapture(e.pointerId)});
+  ba.addEventListener('pointermove',e=>{if(drag)fromEvent(e)});
+  ba.addEventListener('pointerup',()=>drag=false);
+  set(50);
+  // gentle auto-demo until first touch
+  let auto=true,t0=performance.now();
+  ba.addEventListener('pointerdown',()=>auto=false,{once:true});
+  (function loop(n){
+    if(auto){set(50+Math.sin((n-t0)/1400)*26)}
+    requestAnimationFrame(loop);
+  })(t0);
+})();
+</script>
+</body>
+</html>
